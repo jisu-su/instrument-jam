@@ -1,0 +1,55 @@
+/* 전체 페이지 기본 스타일 */
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #333; /* 기본 배경색을 #333으로 설정 */
+    color: white; /* 기본 글자색을 흰색으로 설정 */
+    font-family: 'Malgun Gothic', sans-serif; /* 깔끔한 글꼴 설정 */
+}
+
+/* 콘텐츠를 화면 정가운데로 정렬하기 위한 컨테이너 */
+.container {
+    display: flex;
+    justify-content: center; /* 가로 중앙 정렬 */
+    align-items: center;    /* 세로 중앙 정렬 */
+    width: 100%;
+    height: 100%;
+}
+
+/* 버튼들을 담는 컨테이너 */
+.button-container {
+    display: flex;
+    flex-direction: column; /* 버튼을 세로로 정렬 */
+    gap: 20px; /* 버튼 사이의 간격 */
+}
+
+/* 악기 버튼 스타일 */
+.instrument-button {
+    display: inline-flex; /* 내부 아이템(이모티콘, 글자) 정렬을 위해 flex 사용 */
+    align-items: center;
+    padding: 2rem 4rem; /* 내부 여백을 2배로 늘림 */
+    background-color: #444; /* 배경색(#333)보다 명도가 약간 높은 색 */
+    border-radius: 8px; /* 버튼 모서리를 둥글게 */
+    text-decoration: none; /* 링크의 밑줄 제거 */
+    color: white; /* 버튼 안의 글자색 */
+    transition: background-color 0.3s ease; /* 부드러운 색상 변경 효과 */
+}
+
+/* 버튼 위에 마우스를 올렸을 때 스타일 */
+.instrument-button:hover {
+    background-color: #555; /* 마우스를 올리면 더 밝은 색으로 변경 */
+}
+
+/* 이모티콘 스타일 */
+.instrument-button .emoji {
+    font-size: 3rem; /* 이모티콘 크기를 2배로 늘림 */
+    margin-right: 10px; /* 이모티콘과 글자 사이의 간격 */
+}
+
+/* 굵은 글씨 스타일 */
+.instrument-button strong {
+    font-size: 2.4rem; /* 글자 크기를 2배로 늘림 */
+    font-weight: bold; /* 글자를 굵게 */
+}
