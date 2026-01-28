@@ -28,7 +28,7 @@ def draw_keyboard():
     def on_key_press(note, frequency):
         print(f"Key {note} pressed!")  # 콘솔 확인
         winsound.Beep(frequency, 300)  # 주파수/음 지속 시간 설정(ms)
-																			 # 비프음 재생  
+																			# 비프음 재생  
 
 
     # 흰 건반
