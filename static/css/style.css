@@ -1,0 +1,82 @@
+body {
+    background-color: #333;
+    color: #fff;
+    font-family: sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.piano {
+    margin-top: 50px;
+    position: relative;
+    display: flex;
+}
+
+.key {
+    cursor: pointer;
+    border: 1px solid #000;
+    box-sizing: border-box;
+}
+
+.white-key {
+    width: 60px;
+    height: 240px;
+    background-color: white;
+    z-index: 1;
+}
+
+.white-key.pressed {
+    background-color: #ddd;
+}
+
+.black-key {
+    width: 40px;
+    height: 150px;
+    background-color: black;
+    position: absolute;
+    z-index: 2;
+}
+
+.black-key.pressed {
+    background-color: #333;
+}
+
+.controls {
+    position: absolute;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.controls button {
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#transpose-level {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.manual {
+    margin-top: 320px;
+    background-color: #444;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+h2 {
+    border-bottom: 1px solid #666;
+    padding-bottom: 10px;
+}
+
+pre {
+    font-size: 16px;
+    line-height: 1.5;
+}

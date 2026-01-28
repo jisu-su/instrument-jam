@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Piano</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h1>Web Piano</h1>
+    <div class="piano">
+        <div class="controls">
+            <button id="transpose-down">Transpose Down (Z)</button>
+            <span id="transpose-level">Transpose: 0</span>
+            <button id="transpose-up">Transpose Up (X)</button>
+        </div>
+    </div>
+    <div class="manual">
+        <h2>사용 설명서</h2>
+        <pre>
+피아노 건반 연주:
+- 흰 건반: A, S, D, F, G, H, J, K, L, ;
+- 검은 건반: W, E, T, Y, U, O, P
+
+옥타브 조절 (Transpose):
+- 한 키 낮춤: Z
+- 한 키 높임: X
+        </pre>
+    </div>
+    <script src="{{ url_for('static', filename='js/piano.js') }}"></script>
+</body>
+</html>
