@@ -3,8 +3,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const transposeLevelEl = document.getElementById('transpose-level');
     const transposeDownBtn = document.getElementById('transpose-down');
     const transposeUpBtn = document.getElementById('transpose-up');
+    const octaveLevelEl = document.getElementById('octave-level');
+    const octaveDownBtn = document.getElementById('octave-down');
+    const octaveUpBtn = document.getElementById('octave-up');
 
     let transposeOffset = 0; // in semitones
+    let octaveOffset = 0; // in octaves
     let audioContext;
 
     // --- Sound Engine ---
@@ -88,7 +92,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!keyInfo) return;
 
         // Play sound
-        const transposedFreq = keyInfo.freq * Math.pow(2, transposeOffset / 12);
+        const totalOffset = transposeOffset + (octaveOffset * 12);
+        const transposedFreq = keyInfo.freq * Math.pow(2, totalOffset / 12);
         playNote(transposedFreq);
 
         // Visual feedback
@@ -113,10 +118,14 @@ document.addEventListener('DOMContentLoaded', () => {
             transpose(-1);
         } else if (key === 'x') {
             transpose(1);
+        } else if (key === ',') {
+            shiftOctave(-1);
+        } else if (key === '.') {
+            shiftOctave(1);
         }
     });
 
-    // --- Transpose Logic ---
+    // --- Control Logic ---
     function transpose(semitones) {
         transposeOffset += semitones;
         updateTransposeDisplay();
@@ -126,8 +135,21 @@ document.addEventListener('DOMContentLoaded', () => {
         transposeLevelEl.textContent = `Transpose: ${transposeOffset}`;
     }
 
+    function shiftOctave(octaves) {
+        octaveOffset += octaves;
+        updateOctaveDisplay();
+    }
+
+    function updateOctaveDisplay() {
+        octaveLevelEl.textContent = `Octave: ${octaveOffset}`;
+    }
+
+
+
     transposeDownBtn.addEventListener('click', () => transpose(-1));
     transposeUpBtn.addEventListener('click', () => transpose(1));
+    octaveDownBtn.addEventListener('click', () => shiftOctave(-1));
+    octaveUpBtn.addEventListener('click', () => shiftOctave(1));
 
-    console.log("Piano ready. Mapped keys: A,S,D,F,G,H,J,K,L,; and W,E,T,Y,U,O,P. Transpose with Z,X.");
+    console.log("Piano ready. Mapped keys: A,S,D,F,G,H,J,K,L,; and W,E,T,Y,U,O,P. Transpose with Z,X. Shift octave with , and .");
 });
