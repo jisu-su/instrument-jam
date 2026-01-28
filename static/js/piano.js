@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // ... (DOM element selections remain the same)
     const pianoContainer = document.querySelector('.piano');
     const transposeLevelEl = document.getElementById('transpose-level');
     const transposeDownBtn = document.getElementById('transpose-down');
@@ -10,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let transposeOffset = 0; // in semitones
     let octaveOffset = 0; // in octaves
     let audioContext;
+    const activeNotes = new Map(); // To hold currently playing notes
 
     // --- Sound Engine ---
     function getAudioContext() {
@@ -19,26 +21,62 @@ document.addEventListener('DOMContentLoaded', () => {
         return audioContext;
     }
 
-    function playNote(frequency, duration = 300) {
+    function startNote(keyInfo) {
+        if (!keyInfo || activeNotes.has(keyInfo.note)) {
+            return; // Note is already playing
+        }
+
         const context = getAudioContext();
         if (!context) return;
+        
+        // Calculate frequency
+        const totalOffset = transposeOffset + (octaveOffset * 12);
+        const freq = keyInfo.freq * Math.pow(2, totalOffset / 12);
 
+        // Create audio nodes
         const oscillator = context.createOscillator();
         const gainNode = context.createGain();
 
-        oscillator.type = 'sine'; // 'sine', 'square', 'sawtooth', 'triangle'
-        oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(freq, context.currentTime);
 
-        gainNode.gain.setValueAtTime(0.5, context.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration / 1000);
+        // Start with a smooth attack
+        gainNode.gain.setValueAtTime(0, context.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.5, context.currentTime + 0.01);
 
         oscillator.connect(gainNode);
         gainNode.connect(context.destination);
-
         oscillator.start(context.currentTime);
-        oscillator.stop(context.currentTime + duration / 1000);
+
+        // Store the note
+        activeNotes.set(keyInfo.note, { oscillator, gainNode });
+        
+        // Visual feedback
+        keyInfo.element.classList.add('pressed');
     }
-    
+
+    function stopNote(keyInfo) {
+        if (!keyInfo || !activeNotes.has(keyInfo.note)) {
+            return;
+        }
+
+        const context = getAudioContext();
+        const { oscillator, gainNode } = activeNotes.get(keyInfo.note);
+        const releaseTime = 0.1; // seconds
+
+        // Graceful release
+        gainNode.gain.cancelScheduledValues(context.currentTime);
+        gainNode.gain.setValueAtTime(gainNode.gain.value, context.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, context.currentTime + releaseTime);
+
+        oscillator.stop(context.currentTime + releaseTime);
+        
+        activeNotes.delete(keyInfo.note);
+
+        // Visual feedback
+        keyInfo.element.classList.remove('pressed');
+    }
+
     // --- Piano & Key Definitions ---
     const keys = [
         // White keys
@@ -69,13 +107,11 @@ document.addEventListener('DOMContentLoaded', () => {
     keys.forEach(keyInfo => {
         const keyElement = document.createElement('div');
         keyElement.classList.add('key', `${keyInfo.type}-key`);
-        keyElement.dataset.note = keyInfo.note;
-
+        
         if (keyInfo.type === 'white') {
             keyElement.style.left = `${whiteKeyIndex * 60}px`;
             whiteKeyIndex++;
         } else {
-            // Position black keys relative to the preceding white key
             keyElement.style.left = `${(keyInfo.position * 60) + 40}px`;
         }
 
@@ -83,37 +119,20 @@ document.addEventListener('DOMContentLoaded', () => {
         keyInfo.element = keyElement;
         keyMap[keyInfo.key] = keyInfo;
 
-        // Mouse interaction
-        keyElement.addEventListener('mousedown', () => handleKeyPress(keyInfo));
+        // Mouse/Touch interaction
+        keyElement.addEventListener('mousedown', () => startNote(keyInfo));
+        keyElement.addEventListener('mouseup', () => stopNote(keyInfo));
+        keyElement.addEventListener('mouseleave', () => stopNote(keyInfo)); // Stop if mouse leaves key while pressed
     });
 
-    // --- Core Interaction Logic ---
-    function handleKeyPress(keyInfo) {
-        if (!keyInfo) return;
-
-        // Play sound
-        const totalOffset = transposeOffset + (octaveOffset * 12);
-        const transposedFreq = keyInfo.freq * Math.pow(2, totalOffset / 12);
-        playNote(transposedFreq);
-
-        // Visual feedback
-        const keyElement = keyInfo.element;
-        keyElement.classList.add('pressed');
-        setTimeout(() => keyElement.classList.remove('pressed'), 200);
-    }
-    
     // Keyboard interaction
     document.addEventListener('keydown', (e) => {
-        // Prevent sound repeating when holding a key
         if (e.repeat) return;
-        
-        // On first press, ensure AudioContext is created by user gesture
-        getAudioContext(); 
-        
+        getAudioContext();
         const key = e.key.toLowerCase();
         
         if (keyMap[key]) {
-            handleKeyPress(keyMap[key]);
+            startNote(keyMap[key]);
         } else if (key === 'z') {
             transpose(-1);
         } else if (key === 'x') {
@@ -122,6 +141,13 @@ document.addEventListener('DOMContentLoaded', () => {
             shiftOctave(-1);
         } else if (key === '.') {
             shiftOctave(1);
+        }
+    });
+
+    document.addEventListener('keyup', (e) => {
+        const key = e.key.toLowerCase();
+        if (keyMap[key]) {
+            stopNote(keyMap[key]);
         }
     });
 
@@ -140,16 +166,16 @@ document.addEventListener('DOMContentLoaded', () => {
         updateOctaveDisplay();
     }
 
+
+
     function updateOctaveDisplay() {
         octaveLevelEl.textContent = `Octave: ${octaveOffset}`;
     }
-
-
 
     transposeDownBtn.addEventListener('click', () => transpose(-1));
     transposeUpBtn.addEventListener('click', () => transpose(1));
     octaveDownBtn.addEventListener('click', () => shiftOctave(-1));
     octaveUpBtn.addEventListener('click', () => shiftOctave(1));
 
-    console.log("Piano ready. Mapped keys: A,S,D,F,G,H,J,K,L,; and W,E,T,Y,U,O,P. Transpose with Z,X. Shift octave with , and .");
+    console.log("Piano ready. Polyphonic with sustain. Mapped keys: A,S,D,F,G,H,J,K,L,; and W,E,T,Y,U,O,P. Transpose with Z,X. Shift octave with , and .");
 });
