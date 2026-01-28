@@ -1,0 +1,73 @@
+
+body {
+    background-color: #333;
+    margin: 0;
+    font-family: sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.button-container {
+    display: flex;
+    gap: 20px;
+}
+
+.instrument-button {
+    width: 100px;
+    height: 100px;
+    background-color: #555;
+    border: 2px solid #777;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+}
+
+.instrument-button:hover {
+    background-color: #666;
+}
+
+.instrument-button img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+}
+
+.instrument-button.placeholder {
+    background-color: #444;
+}
+
+.instrument-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center; /* 가로 중앙 정렬 */
+    align-items: center;     /* 세로 중앙 정렬 */
+}
+
+#triangle-img {
+    width: 33.33vw;
+    height: auto;
+    cursor: crosshair;
+}
+
+/* Shift 키 눌렀을 때 커서 스타일 */
+.shift-cursor-mode {
+    cursor: none;
+}
+
+#stick-img {
+    position: absolute;
+    width: 100px; /* 스틱 이미지 크기 조절 */
+    height: auto;
+    transform: rotate(-45deg); /* \ 모양으로 회전 */
+    pointer-events: none; /* 스틱 이미지가 마우스 이벤트를 가로채지 않도록 설정 */
+    display: none; /* 기본적으로 숨김 */
+}

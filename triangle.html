@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>트라이앵글 연주</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="instrument-container">
+        <img src="tri.png" alt="트라이앵글" id="tri-img">
+    </div>
+    
+    <img src="st.png" alt="트라이앵글 스틱" id="stick-img">
+
+    <!-- Collision detection canvases (hidden) -->
+    <canvas id="tri-canvas" style="display:none;"></canvas>
+    <canvas id="stick-canvas" style="display:none;"></canvas>
+
+    <script>
+        const triImg = document.getElementById('tri-img');
+        const stickImg = document.getElementById('stick-img');
+        const triCanvas = document.getElementById('tri-canvas');
+        const stickCanvas = document.getElementById('stick-canvas');
+        const triCtx = triCanvas.getContext('2d');
+        const stickCtx = stickCanvas.getContext('2d');
+
+        let triImageData = null;
+        let stickImageData = null;
+        let isShiftPressed = false;
+        let lastPlayTime = 0;
+        const playCooldown = 100; // 100ms 쿨다운
+
+        // 1. 이미지 로드 및 캔버스에 그리기
+        Promise.all([
+            new Promise(resolve => {
+                triImg.onload = () => {
+                    triCanvas.width = triImg.width;
+                    triCanvas.height = triImg.height;
+                    triCtx.drawImage(triImg, 0, 0, triImg.width, triImg.height);
+                    triImageData = triCtx.getImageData(0, 0, triImg.width, triImg.height);
+                    resolve();
+                };
+                if (triImg.complete) triImg.onload();
+            }),
+            new Promise(resolve => {
+                stickImg.onload = () => {
+                    stickCanvas.width = stickImg.width;
+                    stickCanvas.height = stickImg.height;
+                    stickCtx.drawImage(stickImg, 0, 0, stickImg.width, stickImg.height);
+                    stickImageData = stickCtx.getImageData(0, 0, stickImg.width, stickImg.height);
+                    resolve();
+                };
+                if (stickImg.complete) stickImg.onload();
+            })
+        ]);
+
+        // 2. Web Audio API 초기화
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        function playTriangleSound() {
+            const now = Date.now();
+            if (now - lastPlayTime < playCooldown) return;
+            lastPlayTime = now;
+
+            if (audioContext.state === 'suspended') audioContext.resume();
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.frequency.setValueAtTime(2500, audioContext.currentTime);
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.5);
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 1.5);
+        }
+
+        // 3. 마우스 및 키보드 이벤트 처리
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Shift' && !isShiftPressed) {
+                isShiftPressed = true;
+                document.body.classList.add('shift-cursor-mode');
+                stickImg.style.display = 'block';
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.key === 'Shift') {
+                isShiftPressed = false;
+                document.body.classList.remove('shift-cursor-mode');
+                stickImg.style.display = 'none';
+            }
+        });
+
+        window.addEventListener('mousemove', e => {
+            if (isShiftPressed) {
+                stickImg.style.left = e.pageX - (stickImg.width / 2) + 'px';
+                stickImg.style.top = e.pageY - (stickImg.height / 2) + 'px';
+                checkCollision(e.clientX, e.clientY);
+            }
+        });
+        
+        // 4. 픽셀 단위 충돌 감지
+        function checkCollision(mouseX, mouseY) {
+            if (!triImageData || !stickImageData) return;
+
+            const triRect = triImg.getBoundingClientRect();
+            const stickRect = stickImg.getBoundingClientRect();
+            
+            // 마우스가 트라이앵글 위에 있는지 확인
+            if (mouseX < triRect.left || mouseX > triRect.right || mouseY < triRect.top || mouseY > triRect.bottom) {
+                return;
+            }
+
+            // 트라이앵글 이미지 내의 마우스 좌표
+            const triX = Math.floor(mouseX - triRect.left);
+            const triY = Math.floor(mouseY - triRect.top);
+
+            // 스틱 이미지 내의 마우스 좌표
+            const stickX = Math.floor(mouseX - stickRect.left);
+            const stickY = Math.floor(mouseY - stickRect.top);
+
+            if (stickX < 0 || stickX >= stickRect.width || stickY < 0 || stickY >= stickRect.height) {
+                return;
+            }
+
+            // 각 이미지의 해당 픽셀의 alpha 값 가져오기
+            const triAlpha = triImageData.data[(triY * triCanvas.width + triX) * 4 + 3];
+            const stickAlpha = stickImageData.data[(stickY * stickCanvas.width + stickX) * 4 + 3];
+            
+            // 두 픽셀이 모두 불투명하면 충돌
+            if (triAlpha > 128 && stickAlpha > 128) {
+                playTriangleSound();
+            }
+        }
+
+        // 오디오 컨텍스트 활성화
+        document.body.addEventListener('click', () => {
+            if (audioContext.state === 'suspended') audioContext.resume();
+        }, { once: true });
+
+    </script>
+</body>
+</html>
