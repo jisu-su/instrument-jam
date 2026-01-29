@@ -4,7 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Web Piano</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="/static/css/piano_style.css">
+    <style>
+        body {
+            background-color: #333;
+        }
+    </style>
 </head>
 <body>
     <div class="main-container">
@@ -44,6 +49,6 @@
             </div>
         </div>
     </div>
-    <script src="{{ url_for('static', filename='js/piano.js') }}"></script>
+    <script src="/static/js/piano.js"></script>
 </body>
 </html>

@@ -1,0 +1,43 @@
+body {
+    background-color: #333;
+    margin: 0;
+    font-family: sans-serif;
+    color: white;
+}
+
+.instrument-container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#tri-img { /* Changed from #triangle-img to #tri-img to match HTML */
+    display: block; /* Center image */
+    margin: auto;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 80%; /* Adjust size */
+    max-height: 80vh;
+    user-select: none; /* Prevent selection */
+}
+
+/* Shift 키 눌렀을 때 커서 스타일 */
+.shift-cursor-mode {
+    cursor: none;
+}
+
+#stick-img {
+    position: absolute;
+    display: none; /* Hidden by default */
+    z-index: 1000;
+    pointer-events: none; /* Don't interfere with mouse events */
+    user-select: none;
+    width: 100px; /* 스틱 이미지 크기 조절, original value was 100px */
+    height: auto;
+    transform: rotate(-45deg); /* \ 모양으로 회전 */
+}

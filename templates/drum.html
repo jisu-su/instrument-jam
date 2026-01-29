@@ -4,7 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Drum Kit</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/drum_style.css') }}">
+    <link rel="stylesheet" href="/static/css/drum_style.css">
+    <style>
+        body {
+            background-color: #333;
+        }
+    </style>
 </head>
 <body>
     <div class="drum-kit">
@@ -30,6 +35,6 @@
             <li>심벌: K</li>
         </ul>
     </div>
-    <script src="{{ url_for('static', filename='js/drum_main.js') }}"></script>
+    <script src="/static/js/drum_main.js"></script>
 </body>
 </html>

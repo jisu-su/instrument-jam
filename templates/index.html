@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Norgi Instruments</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #333;
+            font-family: 'Arial', sans-serif;
+            color: #eee;
+            flex-direction: column;
+        }
+        h1 {
+            margin-bottom: 50px;
+            font-size: 3em;
+        }
+        .button-container {
+            display: flex;
+            gap: 30px;
+        }
+        .instrument-button {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 200px;
+            height: 200px;
+            background-color: #555;
+            border-radius: 15px;
+            text-decoration: none;
+            color: #eee;
+            font-size: 1.5em;
+            font-weight: bold;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+            overflow: hidden; /* Ensure image doesn't overflow */
+            position: relative;
+        }
+        .instrument-button:hover {
+            background-color: #777;
+            transform: translateY(-5px);
+        }
+        .instrument-button span {
+            position: relative;
+            z-index: 2; /* Ensure text is above image */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+        .instrument-button.triangle {
+            background-image: url('/static/png/tri.png');
+            background-size: contain; /* Scale image to fit */
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: #555; /* Fallback background */
+        }
+        .instrument-button.triangle::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.3); /* Dark overlay for text readability */
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <h1>원하는 악기를 선택하세요</h1>
+    <div class="button-container">
+        <a href="/piano" class="instrument-button">
+            <span>피아노</span>
+        </a>
+        <a href="/drum" class="instrument-button">
+            <span>드럼</span>
+        </a>
+        <a href="/triangle" class="instrument-button triangle">
+            <span>트라이앵글</span>
+        </a>
+    </div>
+</body>
+</html>

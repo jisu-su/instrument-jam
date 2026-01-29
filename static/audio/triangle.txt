@@ -1,0 +1,3 @@
+# This is a placeholder for a triangle sound.
+# A real triangle sound (e.g., triangle.wav) should be placed here.
+# For now, the JavaScript synthesizes a sine wave sound for the triangle.

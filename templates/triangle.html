@@ -4,14 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>트라이앵글 연주</title>
-    <link rel="stylesheet" href="tri_style.css">
+    <link rel="stylesheet" href="/static/css/tri_style.css">
+    <style>
+        body {
+            background-color: #333;
+            overflow: hidden; /* Prevent scrollbars from appearing due to stickImg positioning */
+            cursor: none; /* Hide default cursor when Shift is not pressed */
+        }
+    </style>
 </head>
 <body>
     <div class="instrument-container">
-        <img src="png/tri.png" alt="트라이앵글" id="tri-img">
+        <img src="/static/png/tri.png" alt="트라이앵글" id="tri-img">
     </div>
     
-    <img src="png/st.png" alt="트라이앵글 스틱" id="stick-img">
+    <img src="/static/png/st.png" alt="트라이앵글 스틱" id="stick-img">
 
     <!-- Collision detection canvases (hidden) -->
     <canvas id="tri-canvas" style="display:none;"></canvas>

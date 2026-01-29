@@ -5,7 +5,7 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    cursor: url('../img/drum-stick.svg'), auto;
+    cursor: url('/static/img/drum-stick.svg'), auto;
 }
 
 .drum-kit {
